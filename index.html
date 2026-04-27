@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PathFinder AI | Deterministic Career Roadmap Architect</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚀</text></svg>">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;700;900&display=swap');
+
+        :root {
+            --primary-bg: #ffffff;
+            --secondary-bg: #f4f7f9;
+            --accent-color: #3CB371;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] {
+            --primary-bg: #0f172a;
+            --secondary-bg: #1e293b;
+            --accent-color: #3CB371;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            transition: var(--transition);
+        }
+
+        body.tech-mode {
+            background-color: #030303;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(60, 179, 113, 0.05) 0%, transparent 50%),
+                linear-gradient(rgba(60, 179, 113, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(60, 179, 113, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 50px 50px, 50px 50px;
+            background-attachment: fixed;
+            color: #d4f7e3;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .blob-container {
+            display: none;
+        }
+
+        .blob {
+            position: absolute;
+            background: radial-gradient(circle, #3CB371, transparent 60%);
+            opacity: 0.1;
+            border-radius: 50%;
+            animation: move 25s infinite alternate;
+        }
+
+        .blob:nth-child(1) { width: 400px; height: 400px; top: 10%; left: -10%; }
+        .blob:nth-child(2) { width: 500px; height: 500px; bottom: -20%; right: -10%; animation-duration: 30s; animation-delay: -10s; }
+
+
+        /* --- LANDING PAGE / HERO --- */
+        .hero {
+            padding: 140px 20px 180px;
+            text-align: center;
+            background: #030303;
+            color: #3CB371;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+            position: relative;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .hero::before {
+            display: none;
+        }
+
+        .hero::after {
+            display: none;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            font-weight: 900;
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #ffffff 0%, #3CB371 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(60, 179, 113, 0.3));
+            animation: slideDown 0.8s ease-out;
+        }
+
+        /* New Visual Elements */
+        .hero-grid {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(60, 179, 113, 0.1) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(60, 179, 113, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 50px 50px; }
+        }
+
+        .floating-icon {
+            position: absolute;
+            font-size: 3rem;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2));
+            animation: float 6s ease-in-out infinite;
+            z-index: 1;
+            opacity: 0.6;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        .hero p {
+            font-size: 1.4rem;
+            max-width: 700px;
+            margin: 0 auto 40px;
+            color: #d4f7e3;
+            line-height: 1.6;
+            font-weight: 400;
+            animation: fadeIn 1s ease-out 0.2s backwards;
+        }
+
+        .hero-features {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+            animation: fadeIn 1s ease-out 0.5s backwards;
+        }
+
+        .hero-pill {
+            background: rgba(0, 20, 40, 0.6);
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(60, 179, 113, 0.3);
+            color: #3CB371;
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .hero-pill:hover {
+            transform: scale(1.05);
+            background: rgba(60, 179, 113, 0.1);
+        }
+
+        .btn-main {
+            padding: 15px 40px;
+            background: transparent;
+            color: #3CB371;
+            border: 2px solid #3CB371;
+            box-shadow: 0 0 15px rgba(60, 179, 113, 0.1);
+            border-radius: 0;
+            font-weight: bold;
+            font-size: 1.1rem;
+            font-family: 'Outfit', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-main:hover {
+            transform: translateY(-3px);
+            background: rgba(60, 179, 113, 0.05);
+            box-shadow: 0 0 25px rgba(60, 179, 113, 0.4);
+        }
+
+        .btn-main::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(60, 179, 113, 0.5), transparent);
+            transition: 0.4s;
+            pointer-events: none;
+        }
+        
+        .btn-main:hover::after {
+            left: 100%;
+        }
+
+        /* --- MAIN APP CONTAINER --- */
+        .app-container {
+            display: none;
+            max-width: 1200px;
+            margin: -50px auto 100px;
+            padding: 40px;
+            background: #050505;
+            border-radius: 4px;
+            border: 1px solid #3CB371;
+            box-shadow: 0 0 50px rgba(60, 179, 113, 0.05);
+            font-family: 'Inter', sans-serif;
+            position: relative;
+            z-index: 10;
+        }
+
+        .section-title {
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3CB371;
+            display: inline-block;
+            font-family: 'Outfit', sans-serif;
+            color: #fff;
+        }
+
+        .section-header-wrapper {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        /* --- FORM STYLING --- */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            background: rgba(0, 20, 40, 0.5);
+            padding: 40px;
+            border-radius: 8px;
+            border: 1px solid rgba(60, 179, 113, 0.2);
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #3CB371;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid rgba(60, 179, 113, 0.3);
+            background: rgba(0, 10, 20, 0.8);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 400;
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        select:hover, input[type="number"]:hover {
+            border-color: #3CB371;
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #3CB371;
+        }
+
+        /* Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            margin: 15px 0;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: rgba(60, 179, 113, 0.2);
+            border-radius: 5px;
+            transition: 0.2s;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #3CB371;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -8px;
+            transition: transform 0.2s;
+            border: 2px solid #fff;
+        }
+
+        input[type=range]:hover::-webkit-slider-thumb {
+            transform: scale(1.1);
+        }
+
+        .skills-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 5px 0;
+            border: none;
+            max-height: none;
+            overflow: visible;
+        }
+
+        .skill-item {
+            position: relative;
+        }
+
+        .skill-item input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
+        }
+
+        .skill-chip {
+            display: inline-block;
+            padding: 10px 20px;
+            background: rgba(0, 20, 40, 0.8);
+            border: 1px solid rgba(60, 179, 113, 0.3);
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #d4f7e3;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+
+        .skill-item input:checked ~ .skill-chip {
+            background: rgba(60, 179, 113, 0.2);
+            color: #fff;
+            border-color: #3CB371;
+            transform: translateY(-2px);
+        }
+
+        .skill-chip:hover {
+            border-color: #3CB371;
+            color: #3CB371;
+        }
+
+        .skill-item input:checked ~ .skill-chip:hover {
+            color: white;
+        }
+
+        .btn-generate {
+            background: transparent;
+            color: #3CB371;
+            width: 100%;
+            padding: 20px;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: 2px;
+            border: 2px solid #3CB371;
+            box-shadow: 0 0 20px rgba(60, 179, 113, 0.15);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 25px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-3px);
+            background: rgba(60, 179, 113, 0.1);
+            box-shadow: 0 0 30px rgba(60, 179, 113, 0.5);
+        }
+
+        .btn-generate::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(60, 179, 113, 0.8), transparent);
+            transition: 0.5s;
+            pointer-events: none;
+        }
+        
+        .btn-generate:hover::after {
+            left: 100%;
+        }
+
+        /* --- ANALYTICS DASHBOARD --- */
+        .dashboard {
+            display: none; /* Hidden until generated */
+            margin-top: 50px;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: #000000;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid #3CB371;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent-color);
+        }
+
+        /* --- HEATMAP --- */
+        .heatmap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .heat-cell {
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .heat-high { background: var(--success); }
+        .heat-med { background: var(--warning); }
+        .heat-low { background: var(--danger); }
+
+        /* --- ROADMAP TIMELINE --- */
+        .roadmap-timeline {
+            position: relative;
+            margin: 40px 0;
+            padding-left: 30px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .phase-card {
+            background: #000000;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            position: relative;
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .phase-card::before {
+            content: '';
+            position: absolute;
+            left: -38px;
+            top: 20px;
+            width: 12px;
+            height: 12px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            border: 4px solid var(--primary-bg);
+        }
+
+        .phase-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px -5px rgba(0,0,0,0.1);
+            border-color: var(--accent-color);
+        }
+
+        .phase-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .phase-badge {
+            background: var(--accent-color);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        /* --- UTILITY CLASSES --- */
+        .hidden { display: none; }
+        .flex { display: flex; }
+        .space-between { justify-content: space-between; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes animated-gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes move {
+            from { transform: translate(0, 0) rotate(0deg); }
+            to { transform: translate(100px, -50px) rotate(180deg); }
+        }
+
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* PRINT STYLES */
+        @media print {
+            .no-print { display: none; }
+            .app-container { box-shadow: none; border: none; margin: 0; }
+            body { background: white; }
+        }
+
+        /* Theme Toggle UI */
+        .theme-switch {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        /* DEMO MODE BUTTON */
+        .demo-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #6366f1;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            font-weight: bold;
+        }
+
+        /* Heatmap Section */
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .info-panel {
+            background: #000000;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #00f3ff;
+        }
+
+        /* Why This Career Panel */
+        .why-panel {
+            background: rgba(255, 0, 0, 0.05);
+            border-left: 4px solid #ff0000;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            color: #ffcccc;
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            font-family: 'Inter', sans-serif;
+        }
+
+        #backBtn:hover {
+            color: var(--accent-color) !important;
+            transform: translateX(-5px);
+        }
+
+        /* Custom Scrollbar for Selects if needed */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* DEMO MODE STYLES */
+        .demo-banner {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(5, 5, 5, 0.95);
+            border: 1px solid #3CB371;
+            color: #3CB371;
+            padding: 12px 30px;
+            border-radius: 4px;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            animation: slideDown 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: 1px;
+        }
+        .demo-highlight {
+            box-shadow: 0 0 0 2px #3CB371 !important;
+            border-color: #3CB371 !important;
+            transform: scale(1.01);
+            transition: all 0.3s ease;
+        }
+
+        /* PATHWAY SELECTION STYLES */
+        .pathway-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .pathway-card {
+            background: rgba(10, 15, 12, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(60, 179, 113, 0.3);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .pathway-card:hover {
+            background: rgba(60, 179, 113, 0.15);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px -10px rgba(60, 179, 113, 0.3);
+            border-color: #3CB371;
+        }
+        .pathway-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(60, 179, 113, 0.2) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .pathway-card:hover::before {
+            opacity: 1;
+        }
+        .pathway-card .icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        .pathway-card h3 {
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            margin-bottom: 10px;
+        }
+        .pathway-card p {
+            color: #d4f7e3;
+            font-size: 0.9rem;
+        }
+
+        /* Particle Animation */
+        .particle {
+            position: fixed;
+            background: #3CB371;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 0;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            20% { opacity: 0.4; }
+            80% { opacity: 0.4; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* Confetti Celebration */
+        .confetti-piece {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            top: -10px;
+            z-index: 9999;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="blob-container no-print">
+        <div class="blob"></div>
+        <div class="blob"></div>
+    </div>
+
+    <button class="theme-switch btn-main" onclick="toggleTheme()" style="padding: 10px 20px; font-size: 0.9rem;">🌓 Toggle Theme</button>
+    <button class="demo-btn no-print" onclick="runDemoMode()">🚀 Demo Mode</button>
+
+    <header class="hero no-print">
+        <div class="hero-grid"></div>
+        <div class="floating-icon" style="top: 15%; left: 10%; animation-delay: 0s;">💻</div>
+        <div class="floating-icon" style="top: 25%; right: 15%; animation-delay: 1.5s;">🚀</div>
+        <div class="floating-icon" style="bottom: 35%; left: 20%; animation-delay: 2.5s; font-size: 2rem;">📊</div>
+        <div class="floating-icon" style="bottom: 30%; right: 10%; animation-delay: 0.5s; font-size: 4rem; opacity: 0.4;">🎓</div>
+
+        <div class="container" style="max-width: 1000px; margin: 0 auto; position: relative; z-index: 2;">
+            <h1>PathFinder AI</h1>
+            <p>Architect your future with our deterministic career engine. <br>Map your skills to industry standards with zero latency.</p>
+            <button class="btn-main" onclick="launchArchitect()">🚀 Launch Career Architect</button>
+            
+            <div class="hero-features">
+                <div class="hero-pill">⚡ Instant Analysis</div>
+                <div class="hero-pill">🎯 Role-Specific Roadmaps</div>
+                <div class="hero-pill">🔒 100% Client-Side</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-container" id="main-app">
+        <button id="backBtn" class="no-print" onclick="goHome()" style="display: none; margin-bottom: 20px; background: none; border: none; color: #3CB371; cursor: pointer; font-size: 1rem; align-items: center; gap: 5px; font-weight: 600; transition: var(--transition); font-family: 'Outfit', sans-serif; text-transform: uppercase; letter-spacing: 1px;">
+            ← Back to Home
+        </button>
+        
+        <!-- STAGE 0: PATHWAY SELECTION -->
+        <section id="pathway-section">
+            <h2 class="section-title">Select Your Current Stage</h2>
+            <div class="pathway-grid">
+                <div class="pathway-card" onclick="selectPathway('school')">
+                    <div class="icon">🎒</div>
+                    <h3>School Student</h3>
+                    <p>Explore streams: Science, Commerce, Arts</p>
+                </div>
+                <div class="pathway-card" onclick="selectPathway('college')">
+                    <div class="icon">🎓</div>
+                    <h3>College Student</h3>
+                    <p>Find specialization domains & degrees</p>
+                </div>
+                <div class="pathway-card" onclick="selectPathway('job')">
+                    <div class="icon">💼</div>
+                    <h3>Job Seeker</h3>
+                    <p>Target specific job roles & skills</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 1: PROFILE CONFIGURATION -->
+        <section id="input-section" style="display: none;">
+            <div class="section-header-wrapper">
+                <h2 class="section-title">Step 1: Profile Configuration</h2>
+                <p style="color: var(--text-muted); margin-top: 10px;">Define your current status to generate a precision-engineered roadmap.</p>
+            </div>
+            <div class="form-grid">
+                <div class="left-col">
+                    <div class="input-group">
+                        <label id="domainLabel">🏢 Career Domain</label>
+                        <select id="domainSelect" onchange="updateRoles()">
+                            <option value="">-- Select Domain --</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>💼 Target Career Role</label>
+                        <select id="roleSelect" onchange="updateSkillsUI()">
+                            <option value="">-- Select Domain First --</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>📈 Current Proficiency Level</label>
+                        <select id="levelSelect">
+                            <option value="beginner">Beginner (No experience)</option>
+                            <option value="intermediate">Intermediate (Basic projects)</option>
+                            <option value="advanced">Advanced (Industry ready)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>⏱️ Weekly Commitment: <span id="timeVal" style="color: #3CB371; font-weight: 800;">15</span> hrs</label>
+                        <input type="range" id="timeSlider" min="5" max="60" value="15" oninput="syncTime(this.value)">
+                    </div>
+                </div>
+
+                <div class="right-col">
+                    <label>🧠 Known Skills <span style="font-weight: 400; text-transform: none; margin-left: auto; font-size: 0.8rem; opacity: 0.7;">(Select matches)</span></label>
+                    <div class="skills-grid" id="skillsChecklist">
+                        <p style="color: var(--text-muted)">Please select a role to view skills...</p>
+                    </div>
+                    
+                    <div class="why-panel" id="validationSummary" style="border-radius: 4px; background: rgba(60, 179, 113, 0.05); border: 1px solid rgba(60, 179, 113, 0.2); border-left: 4px solid #3CB371;">
+                        <strong>Input Validation:</strong> No domain selected.
+                    </div>
+
+                    <div class="why-panel" id="startGuide" style="display:none; margin-top: 15px;">
+                        <strong style="color: #fff;">🏁 Quick Start:</strong> <span id="startGuideText"></span>
+                    </div>
+
+                    <button class="btn-generate" onclick="generateRoadmap()">
+                        <span>Generate My Roadmap</span>
+                        <span style="font-size: 1.2rem;">⚡</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="results-section" class="dashboard">
+            <div class="flex space-between">
+                <h2 class="section-title">Career Readiness Dashboard</h2>
+                <button class="btn-main no-print" style="padding: 8px 20px; font-size: 0.8rem;" onclick="window.print()">🖨️ Export PDF</button>
+            </div>
+
+            <div class="metrics-row">
+                <div class="metric-card">
+                    <h3>Career Fit Score</h3>
+                    <div class="metric-value" id="fitScore">0%</div>
+                    <p id="fitLabel">Calculating...</p>
+                </div>
+                <div class="metric-card">
+                    <h3>Estimated Duration</h3>
+                    <div class="metric-value" id="estDuration">0</div>
+                    <p>Weeks to Completion</p>
+                </div>
+                <div class="metric-card">
+                    <h3>Job Readiness</h3>
+                    <div class="metric-value" id="readinessLevel">Low</div>
+                    <p>Based on Current Stack</p>
+                </div>
+            </div>
+
+            <h2 class="section-title" style="margin-top: 40px;">Market Intelligence</h2>
+            <div class="metrics-row">
+                <div class="metric-card">
+                    <h3>Avg. Salary Range</h3>
+                    <div class="metric-value" id="salaryVal" style="font-size: 1.8rem;">-</div>
+                    <p>Junior to Mid-Level</p>
+                </div>
+                <div class="metric-card">
+                    <h3>Industry Demand</h3>
+                    <div class="metric-value" id="demandVal">-</div>
+                    <p>Growth Projection</p>
+                </div>
+                <div class="metric-card">
+                    <h3>Top Tech Hubs</h3>
+                    <div class="metric-value" id="hubsVal" style="font-size: 1.5rem;">-</div>
+                    <p>Remote Friendly</p>
+                </div>
+            </div>
+
+            <div class="analysis-grid">
+                <div class="info-panel">
+                    <h3>Skill Gap Analysis Heatmap</h3>
+                    <div class="heatmap" id="skillHeatmap"></div>
+                    <div style="margin-top: 20px; font-size: 0.9rem;">
+                        <span style="color: var(--success)">● Known</span> | 
+                        <span style="color: var(--warning)">● Learning Required</span> | 
+                        <span style="color: var(--danger)">● Critical Gap</span>
+                    </div>
+                </div>
+                <div class="info-panel">
+                    <h3>Logic Verification</h3>
+                    <p style="font-size: 0.8rem; color: var(--text-muted);" id="logicProof">
+                        Seed: DETERMINISTIC_RULE_v1.0<br>
+                        Processing Mode: Static Heuristics<br>
+                        API Calls: 0 (Academic Compliance)
+                    </p>
+                </div>
+                <div class="info-panel">
+                    <h3>📅 Suggested Study Schedule</h3>
+                    <p id="studyScheduleText" style="margin-bottom: 10px;"></p>
+                    <ul style="padding-left: 20px; color: #d4f7e3; font-size: 0.9rem;">
+                        <li><strong>Weekdays:</strong> Focus on Theory & Modules</li>
+                        <li><strong>Weekends:</strong> Build Projects & Review</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="why-panel" id="whyPanel">
+                </div>
+
+            <h2 class="section-title">Phase-Wise Learning Roadmap</h2>
+            <div class="roadmap-timeline" id="roadmapContainer">
+                </div>
+
+            <div class="info-panel" style="margin-top: 30px; background: #000000;">
+                <h3>Next Practical Steps & Portfolio Guidance</h3>
+                <div class="form-grid" style="margin-top: 15px;">
+                    <div>
+                        <ul id="projectIdeas" style="padding-left: 20px;"></ul>
+                    </div>
+                    <div>
+                        <ul id="portfolioTips" style="padding-left: 20px;"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+
+    <script>
+        /**
+         * MODULE 1: DATA REPOSITORY
+         * All career data, skill requirements, and roadmap phases are hardcoded
+         * to ensure deterministic results without external dependencies.
+         */
+        const DATA = {
+            roles: {
+                "software": {
+                    "Software Engineer": ["Data Structures", "Algorithms", "System Design", "Java/C++", "Testing", "Version Control", "SQL"],
+                    "Frontend Developer": ["HTML5", "CSS3", "JavaScript", "React/Vue", "Responsive Design", "Web APIs", "State Management"],
+                    "Backend Developer": ["Node.js/Python", "Databases", "API Design", "Authentication", "Server Management", "Caching", "Microservices"],
+                    "Full Stack Developer": ["Frontend Basics", "Backend Basics", "Database Management", "DevOps Basics", "Cloud Deployment", "Testing Frameworks"]
+                },
+                "data": {
+                    "Data Analyst": ["Excel", "SQL", "Tableau/PowerBI", "Statistics", "Python (Pandas)", "Data Cleaning", "Communication"],
+                    "Data Scientist": ["Python/R", "Machine Learning", "Statistics", "Linear Algebra", "Data Visualization", "Deep Learning", "NLP"],
+                    "Machine Learning Engineer": ["Python", "TensorFlow/PyTorch", "Calculus", "Probability", "Model Deployment", "MLOps", "Feature Engineering"]
+                },
+                "design": {
+                    "UI/UX Designer": ["Figma", "User Research", "Wireframing", "Prototyping", "Color Theory", "Typography", "Usability Testing"],
+                    "Product Designer": ["Design Thinking", "Product Strategy", "User Flows", "A/B Testing", "Figma", "Interaction Design"],
+                    "Graphic Designer": ["Photoshop", "Illustrator", "Layout Design", "Branding", "Visual Hierarchy", "Vector Art"]
+                },
+                "management": {
+                    "Product Manager": ["Market Research", "Agile/Scrum", "Product Roadmap", "Stakeholder Mgmt", "Data Analytics", "UX Basics"],
+                    "Business Analyst": ["Requirements Gathering", "SQL", "Excel", "BPMN", "UML", "Process Mapping", "Cost-Benefit Analysis"],
+                    "Project Manager": ["Risk Management", "Budgeting", "Jira/Asana", "Communication", "Leadership", "Waterfall vs Agile"]
+                },
+                "cloud": {
+                    "DevOps Engineer": ["Docker", "Kubernetes", "CI/CD", "Linux Admin", "Infrastructure as Code", "Monitoring", "AWS/Azure"],
+                    "Cloud Engineer": ["Cloud Architecture", "Identity Mgmt", "Networking", "Storage Solutions", "Serverless", "Security Compliance"],
+                    "Site Reliability Engineer": ["Python/Go", "Automation", "Incident Response", "Performance Tuning", "Distributed Systems", "Scaling"]
+                },
+                "business": {
+                    "Digital Marketing Manager": ["SEO/SEM", "Content Strategy", "Google Analytics", "Social Media", "Email Marketing", "CRM Tools", "Copywriting"],
+                    "Financial Analyst": ["Excel (Advanced)", "Financial Modeling", "Accounting Basics", "SQL", "Tableau", "Risk Analysis", "Forecasting"],
+                    "HR Specialist": ["Recruitment", "Employee Relations", "Labor Laws", "HRIS Software", "Performance Mgmt", "Communication", "Onboarding"],
+                    "Operations Manager": ["Supply Chain", "Logistics", "Process Improvement", "Budgeting", "ERP Systems", "Team Leadership", "Project Mgmt"]
+                },
+                "applications": {
+                    "Application Developer": ["Java/C#", "SQL", "SDLC", "Debugging", "Object-Oriented Design", "APIs", "Git"],
+                    "System Administrator": ["Linux/Windows Admin", "Networking", "Shell Scripting", "Active Directory", "Virtualization", "Security Basics", "Backup Mgmt"],
+                    "Network Engineer": ["TCP/IP", "Routing & Switching", "Firewalls", "Cisco IOS", "Network Security", "Troubleshooting", "VPNs"],
+                    "Technical Support Engineer": ["Troubleshooting", "Customer Service", "OS Knowledge", "Ticket Management", "Remote Tools", "Basic Networking", "Documentation"]
+                }
+            },
+            // School Data
+            schoolRoles: {
+                "science": {
+                    "Engineering (PCM)": ["Physics", "Mathematics", "Chemistry", "Computer Science Basics"],
+                    "Medical (PCB)": ["Physics", "Chemistry", "Biology", "Botany/Zoology"]
+                },
+                "commerce": {
+                    "Chartered Accountancy": ["Accounting", "Economics", "Business Studies", "Taxation Basics"],
+                    "Business Mgmt (BBA)": ["Business Studies", "Economics", "Accountancy", "English"]
+                },
+                "arts": {
+                    "Law (BA LLB)": ["Political Science", "History", "Legal Studies", "Sociology"],
+                    "Psychology": ["Psychology", "Sociology", "English", "Biology Basics"]
+                }
+            },
+            startGuides: {
+                "software": "Begin with CS50 (Harvard) or Python for Everybody. Focus on core logic and algorithms before frameworks.",
+                "data": "Start with Excel mastery and basic Statistics. Then move to SQL and Python (Pandas) for data manipulation.",
+                "design": "Learn the principles of design (Contrast, Repetition, Alignment, Proximity). Start playing with Figma.",
+                "management": "Understand the Agile Manifesto and Scrum basics. Read 'The Lean Startup' to grasp product thinking.",
+                "cloud": "Install Linux and learn command line basics. Understand how the internet works (DNS, HTTP, IP).",
+                "business": "Focus on Financial Accounting basics or Digital Marketing fundamentals depending on your interest.",
+                "applications": "Start with C/C++ programming to understand memory management and Data Structures.",
+                "science": "Focus on strengthening core concepts in Physics and Math/Biology. NCERT is your bible.",
+                "commerce": "Start reading financial news and understand basic accounting terms.",
+                "arts": "Read extensively on current affairs and history. Develop critical thinking."
+            },
+            market: {
+                "Software Engineer": { salary: "$75k - $140k", demand: "Very High", hubs: "SF, NYC, Remote" },
+                "Frontend Developer": { salary: "$65k - $125k", demand: "High", hubs: "Remote, Austin, London" },
+                "Backend Developer": { salary: "$70k - $135k", demand: "High", hubs: "Seattle, Berlin, Remote" },
+                "Full Stack Developer": { salary: "$80k - $150k", demand: "Very High", hubs: "Global Remote" },
+                "Data Scientist": { salary: "$90k - $160k", demand: "High", hubs: "Boston, SF, Bangalore" },
+                "DevOps Engineer": { salary: "$95k - $165k", demand: "Critical", hubs: "Remote, NYC" },
+                "Product Manager": { salary: "$85k - $155k", demand: "Moderate", hubs: "SF, London, NYC" },
+                "UI/UX Designer": { salary: "$60k - $110k", demand: "High", hubs: "Remote, LA, Berlin" }
+            },
+            roadmaps: {
+                "Software Engineer": [
+                    { phase: "Foundation", weeks: 4, skills: ["Data Structures", "Algorithms"], outcomes: "Master logical thinking and data organization.", modules: ["Big O Notation & Complexity", "Arrays, Linked Lists & Stacks", "Trees, Graphs & Hash Tables", "Sorting & Searching Algorithms"], resources: ["LeetCode (Easy)", "CS50 (Harvard)", "GeeksforGeeks DSA"] },
+                    { phase: "Core Language", weeks: 6, skills: ["Java/C++", "Version Control"], outcomes: "Build robust object-oriented applications.", modules: ["OOP Principles (Inheritance, Polymorphism)", "Memory Management & Pointers", "Git Workflows & Branching", "Exception Handling & Debugging"], resources: ["Oracle Java Docs", "Udemy Java Masterclass", "Pro Git Book"] },
+                    { phase: "System Design", weeks: 8, skills: ["System Design", "SQL", "Testing"], outcomes: "Architect scalable and maintainable enterprise software.", modules: ["Database Normalization & ACID", "Scalability Patterns (Load Balancing)", "Microservices vs Monolith", "Unit & Integration Testing"], resources: ["System Design Primer (GitHub)", "High Scalability Blog", "PostgreSQL Docs"] }
+                ],
+                "Frontend Developer": [
+                    { phase: "Web Basics", weeks: 3, skills: ["HTML5", "CSS3", "JavaScript"], outcomes: "Build responsive static websites.", modules: ["Semantic HTML & Accessibility", "CSS Flexbox & Grid Systems", "DOM Manipulation & Events", "ES6+ JavaScript Syntax"], resources: ["MDN Web Docs", "FreeCodeCamp", "CSS-Tricks"] },
+                    { phase: "Modern Frameworks", weeks: 6, skills: ["React/Vue", "Web APIs"], outcomes: "Develop dynamic single-page applications.", modules: ["Component Lifecycle & Hooks", "State Management (Redux/Context)", "Routing & SPA Architecture", "Consuming RESTful APIs"], resources: ["React Official Docs", "Vue Mastery", "Frontend Masters"] },
+                    { phase: "Optimization", weeks: 4, skills: ["State Management", "Responsive Design"], outcomes: "Deliver high-performance user experiences.", modules: ["Web Vitals & Performance", "Lazy Loading & Code Splitting", "PWA Fundamentals", "Cross-Browser Testing"], resources: ["Google Web.dev", "Lighthouse", "Jest Docs"] }
+                ],
+                // Additional role mappings continue...
+                "Data Scientist": [
+                    { phase: "Mathematics", weeks: 5, skills: ["Statistics", "Linear Algebra"], outcomes: "Understand the math behind models.", modules: ["Probability Distributions", "Hypothesis Testing", "Matrix Operations", "Calculus for ML"] },
+                    { phase: "Data Engineering", weeks: 5, skills: ["Python (Pandas)", "Data Cleaning"], outcomes: "Prepare data for analysis.", modules: ["Pandas & NumPy Mastery", "Data Wrangling & Imputation", "Exploratory Data Analysis (EDA)", "SQL for Data Science"] },
+                    { phase: "ML Mastery", weeks: 10, skills: ["Machine Learning", "Deep Learning"], outcomes: "Deploy predictive AI models.", modules: ["Supervised vs Unsupervised Learning", "Neural Networks & Backpropagation", "Model Evaluation Metrics", "Deployment with Flask/Streamlit"] }
+                ],
+                "Digital Marketing Manager": [
+                    { phase: "Fundamentals", weeks: 4, skills: ["SEO/SEM", "Social Media"], outcomes: "Understand market channels and audience targeting.", modules: ["Keyword Research & On-Page SEO", "Social Media Algorithms", "Paid Ad Campaign Setup", "Audience Persona Building"] },
+                    { phase: "Analytics & Tools", weeks: 5, skills: ["Google Analytics", "CRM Tools"], outcomes: "Measure campaign performance and ROI.", modules: ["GA4 Configuration", "Conversion Tracking", "CRM Integration (HubSpot/Salesforce)", "A/B Testing Methodologies"] },
+                    { phase: "Strategy", weeks: 6, skills: ["Content Strategy", "Budgeting"], outcomes: "Lead comprehensive marketing campaigns.", modules: ["Content Calendar Planning", "Brand Storytelling", "Budget Allocation & ROAS", "Crisis Management"] }
+                ],
+                "Financial Analyst": [
+                    { phase: "Accounting Core", weeks: 4, skills: ["Accounting Basics", "Excel (Advanced)"], outcomes: "Master financial statements and spreadsheets.", modules: ["Balance Sheets & Income Statements", "Cash Flow Analysis", "Advanced Excel Macros/VBA", "Pivot Tables & Lookups"] },
+                    { phase: "Modeling & Analysis", weeks: 6, skills: ["Financial Modeling", "SQL"], outcomes: "Build predictive models and query data.", modules: ["DCF & Comparable Analysis", "SQL Queries for Finance", "Data Modeling Concepts", "Sensitivity Analysis"] },
+                    { phase: "Visualization", weeks: 4, skills: ["Tableau", "Forecasting"], outcomes: "Present insights to stakeholders.", modules: ["Dashboard Design Principles", "Storytelling with Data", "Trend Forecasting Models", "Variance Analysis"] }
+                ],
+                "Application Developer": [
+                    { phase: "Coding Basics", weeks: 5, skills: ["Java/C#", "Object-Oriented Design"], outcomes: "Write clean, compiled code.", modules: ["Syntax, Types & Control Flow", "Classes, Objects & Inheritance", "Polymorphism & Interfaces", "Debugging Techniques"] },
+                    { phase: "Database Integration", weeks: 4, skills: ["SQL", "APIs"], outcomes: "Connect apps to data sources.", modules: ["Relational DB Design", "SQL CRUD Operations", "REST API Consumption", "JSON Parsing & Error Handling"] },
+                    { phase: "Lifecycle Mgmt", weeks: 4, skills: ["SDLC", "Git"], outcomes: "Manage full software lifecycle.", modules: ["Agile & Scrum Methodologies", "Git Branching Strategies", "CI/CD Fundamentals", "Code Review Best Practices"] }
+                ],
+                "System Administrator": [
+                    { phase: "OS Fundamentals", weeks: 4, skills: ["Linux/Windows Admin", "Shell Scripting"], outcomes: "Manage server environments.", modules: ["File Systems & Permissions", "User & Group Management", "Bash/PowerShell Scripting", "Process Management"] },
+                    { phase: "Networking", weeks: 5, skills: ["Networking", "Security Basics"], outcomes: "Ensure connectivity and basic security.", modules: ["OSI Model & IP Addressing", "DNS, DHCP & Routing", "Firewall Configuration", "SSH & Remote Access"] },
+                    { phase: "Enterprise Mgmt", weeks: 6, skills: ["Active Directory", "Virtualization"], outcomes: "Manage user directories and VMs.", modules: ["Group Policy Objects (GPO)", "Active Directory Administration", "VMware/Hyper-V Basics", "Backup & Disaster Recovery"] }
+                ],
+                "Engineering (PCM)": [
+                    { phase: "Class 11 Foundation", weeks: 20, skills: ["Mechanics", "Algebra", "Physical Chem"], outcomes: "Strong conceptual base.", modules: ["Newton's Laws", "Quadratic Equations", "Atomic Structure"], resources: ["NCERT Books", "Khan Academy", "Physics Wallah"] },
+                    { phase: "Class 12 Advanced", weeks: 20, skills: ["Calculus", "Electromagnetism", "Organic Chem"], outcomes: "Board & Entrance readiness.", modules: ["Integration/Differentiation", "Electrostatics", "Reaction Mechanisms"], resources: ["HC Verma", "RD Sharma"] },
+                    { phase: "Entrance Prep", weeks: 12, skills: ["Mock Tests", "Revision", "Speed Solving"], outcomes: "JEE/CET Rank.", modules: ["Previous Year Questions", "Time Management", "Error Analysis"], resources: ["NTA Abhyas App"] }
+                ],
+                "Medical (PCB)": [
+                    { phase: "Class 11 Foundation", weeks: 20, skills: ["Cell Biology", "Mechanics", "Bonding"], outcomes: "Strong conceptual base.", modules: ["Cell Structure", "Kinematics", "Chemical Bonding"], resources: ["NCERT Biology", "Khan Academy"] },
+                    { phase: "Class 12 Advanced", weeks: 20, skills: ["Genetics", "Optics", "Coordination Comp"], outcomes: "Board & Entrance readiness.", modules: ["Molecular Basis of Inheritance", "Ray Optics", "Coordination Chemistry"], resources: ["Trueman's Biology"] },
+                    { phase: "NEET Prep", weeks: 12, skills: ["Mock Tests", "Revision", "Speed Solving"], outcomes: "NEET Rank.", modules: ["Full Syllabus Tests", "Biology Memorization"], resources: ["Allen Modules"] }
+                ]
+            }
+        };
+
+        // Fallback generic roadmap for roles not explicitly mapped
+        const GENERIC_ROADMAP = [
+            { phase: "Phase 1: Entry", weeks: 4, skills: [], outcomes: "Grasp core fundamentals and environment setup.", modules: ["Core Concepts & Terminology", "Environment Setup & Tools", "Basic Syntax/Operations", "Hello World Project"] },
+            { phase: "Phase 2: Execution", weeks: 6, skills: [], outcomes: "Build intermediate projects and apply theory.", modules: ["Intermediate Logic/Workflows", "Mini-Projects Implementation", "Debugging & Troubleshooting", "Library/Framework Usage"] },
+            { phase: "Phase 3: Professional", weeks: 6, skills: [], outcomes: "Industry readiness and final portfolio polish.", modules: ["Advanced Topics & Best Practices", "Capstone Project Development", "Portfolio Building", "Interview Preparation"] }
+        ];
+
+        /**
+         * MODULE 2: UI CONTROLLER
+         */
+        let currentPathway = 'job'; // Default
+
+        function selectPathway(type) {
+            currentPathway = type;
+            document.getElementById('pathway-section').style.display = 'none';
+            document.getElementById('input-section').style.display = 'block';
+            
+            const domainSelect = document.getElementById('domainSelect');
+            const domainLabel = document.getElementById('domainLabel');
+            domainSelect.innerHTML = '<option value="">-- Select Option --</option>';
+
+            if (type === 'school') {
+                domainLabel.innerHTML = '🏫 Select Stream';
+                const streams = [
+                    {val: 'science', text: 'Science (PCM/PCB)'},
+                    {val: 'commerce', text: 'Commerce'},
+                    {val: 'arts', text: 'Arts / Humanities'}
+                ];
+                streams.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.val;
+                    opt.textContent = s.text;
+                    domainSelect.appendChild(opt);
+                });
+            } else {
+                // College or Job - Show all domains
+                domainLabel.innerHTML = type === 'college' ? '🎓 Select Domain' : '🏢 Career Domain';
+                const domains = [
+                    {val: 'software', text: 'Software & IT'},
+                    {val: 'data', text: 'Data & Analytics'},
+                    {val: 'design', text: 'Design & Creative'},
+                    {val: 'management', text: 'Management & Business'},
+                    {val: 'cloud', text: 'Cloud & Infrastructure'},
+                    {val: 'business', text: 'Business & Admin (BBA/MBA)'},
+                    {val: 'applications', text: 'Computer Applications (BCA/MCA)'}
+                ];
+                domains.forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d.val;
+                    opt.textContent = d.text;
+                    domainSelect.appendChild(opt);
+                });
+            }
+        }
+
+        function updateRoles() {
+            const domain = document.getElementById('domainSelect').value;
+            const roleSelect = document.getElementById('roleSelect');
+            roleSelect.innerHTML = '<option value="">-- Select Role --</option>';
+
+            // Determine which data source to use
+            let sourceData = DATA.roles;
+            if (currentPathway === 'school') {
+                sourceData = DATA.schoolRoles;
+            }
+
+            if (domain && sourceData[domain]) {
+                Object.keys(sourceData[domain]).forEach(role => {
+                    const opt = document.createElement('option');
+                    opt.value = role;
+                    opt.textContent = role;
+                    roleSelect.appendChild(opt);
+                });
+            }
+
+            // Update Start Guide
+            const guidePanel = document.getElementById('startGuide');
+            if (domain && DATA.startGuides[domain]) {
+                document.getElementById('startGuideText').textContent = DATA.startGuides[domain];
+                guidePanel.style.display = 'block';
+            } else {
+                guidePanel.style.display = 'none';
+            }
+
+            updateValidation();
+        }
+
+        function updateSkillsUI() {
+            const domain = document.getElementById('domainSelect').value;
+            const role = document.getElementById('roleSelect').value;
+            const container = document.getElementById('skillsChecklist');
+            container.innerHTML = '';
+
+            // Determine source data
+            let sourceData = DATA.roles;
+            if (currentPathway === 'school') {
+                sourceData = DATA.schoolRoles;
+            }
+
+            if (role && sourceData[domain] && sourceData[domain][role]) {
+                sourceData[domain][role].forEach(skill => {
+                    const label = document.createElement('label');
+                    label.className = 'skill-item';
+                    label.innerHTML = `<input type="checkbox" value="${skill}" onchange="updateValidation()">
+                                       <span class="skill-chip">${skill}</span>`;
+                    container.appendChild(label);
+                });
+            } else {
+                container.innerHTML = '<p style="color: var(--text-muted)">Please select a role...</p>';
+            }
+            updateValidation();
+        }
+
+        function syncTime(val) {
+            document.getElementById('timeVal').textContent = val;
+            updateValidation();
+        }
+
+        function updateValidation() {
+            const domain = document.getElementById('domainSelect').value;
+            const role = document.getElementById('roleSelect').value;
+            const panel = document.getElementById('validationSummary');
+            
+            if (!domain) panel.innerHTML = "<strong>Status:</strong> Waiting for Domain Selection...";
+            else if (!role) panel.innerHTML = "<strong>Status:</strong> Select a Specific Career Role.";
+            else panel.innerHTML = `<strong>Ready:</strong> Architecting path for <u>${role}</u>. Logic locked.`;
+        }
+
+        /**
+         * MODULE 3: ANALYSIS ENGINE (THE "AI" LOGIC)
+         */
+        function generateRoadmap() {
+            const domain = document.getElementById('domainSelect').value;
+            const role = document.getElementById('roleSelect').value;
+            const level = document.getElementById('levelSelect').value;
+            const hours = parseInt(document.getElementById('timeSlider').value);
+            
+            if (!role) {
+                alert("Please select a Career Role first!");
+                return;
+            }
+
+            // 1. Get Selected Skills
+            const checkboxes = document.querySelectorAll('#skillsChecklist input:checked');
+            const knownSkills = Array.from(checkboxes).map(cb => cb.value);
+            
+            // Determine source data
+            let sourceData = DATA.roles;
+            if (currentPathway === 'school') {
+                sourceData = DATA.schoolRoles;
+            }
+            const requiredSkills = sourceData[domain][role];
+
+            // 2. Calculate Fit Score (Deterministic)
+            const matchedCount = requiredSkills.filter(s => knownSkills.includes(s)).length;
+            const fitScore = Math.round((matchedCount / requiredSkills.length) * 100);
+
+            // 3. Determine Duration (Adjustment Factor)
+            let baseWeeks = 16;
+            if (level === 'intermediate') baseWeeks = 12;
+            if (level === 'advanced') baseWeeks = 8;
+            
+            // Adjust based on hours (Standard is 20hrs/week)
+            const timeAdjustment = 20 / hours;
+            const finalDuration = Math.ceil(baseWeeks * timeAdjustment);
+
+            // 3.5 Market Data
+            const market = DATA.market[role] || { salary: "$50k - $100k", demand: "Stable", hubs: "Remote/Hybrid" };
+            document.getElementById('salaryVal').textContent = market.salary;
+            document.getElementById('demandVal').textContent = market.demand;
+            document.getElementById('hubsVal').textContent = market.hubs;
+            document.getElementById('studyScheduleText').innerHTML = `To meet your <strong>${hours} hours/week</strong> goal, aim for <strong>~${(hours/5).toFixed(1)} hours</strong> per weekday.`;
+
+            // 4. Update UI
+            document.getElementById('results-section').style.display = 'block';
+            document.getElementById('fitScore').textContent = fitScore + "%";
+            document.getElementById('estDuration').textContent = finalDuration;
+            
+            const fitLabel = document.getElementById('fitLabel');
+            if (fitScore > 70) { fitLabel.textContent = "High Match"; fitLabel.style.color = 'var(--success)'; }
+            else if (fitScore > 40) { fitLabel.textContent = "Moderate Match"; fitLabel.style.color = 'var(--warning)'; }
+            else { fitLabel.textContent = "Significant Learning Needed"; fitLabel.style.color = 'var(--danger)'; }
+
+            document.getElementById('readinessLevel').textContent = fitScore > 80 ? "High" : (fitScore > 40 ? "Medium" : "Low");
+
+            // 5. Generate Heatmap
+            const heatmap = document.getElementById('skillHeatmap');
+            heatmap.innerHTML = '';
+            requiredSkills.forEach(skill => {
+                const cell = document.createElement('div');
+                cell.className = 'heat-cell ' + (knownSkills.includes(skill) ? 'heat-high' : 'heat-low');
+                cell.textContent = skill;
+                heatmap.appendChild(cell);
+            });
+
+            // 6. Build Roadmap
+            const container = document.getElementById('roadmapContainer');
+            container.innerHTML = '';
+            const phases = DATA.roadmaps[role] || GENERIC_ROADMAP;
+
+            phases.forEach((p, index) => {
+                const card = document.createElement('div');
+                card.className = 'phase-card';
+                card.style.animation = `slideDown 0.6s ease-out ${index * 0.15}s backwards`;
+                
+                // Deterministic week scaling
+                const phaseWeeks = Math.ceil(p.weeks * timeAdjustment);
+                
+                // Generate modules list HTML
+                const modulesHtml = p.modules 
+                    ? `<div style="margin-top:12px; padding:10px; background:rgba(0,0,0,0.2); border-radius:4px; border:1px solid rgba(60, 179, 113, 0.1);">
+                         <strong style="color:#3CB371; font-size:0.9rem; display:block; margin-bottom:5px;">📚 Key Modules:</strong>
+                         <ul style="margin-left:20px; font-size:0.85rem; color:#e2e8f0; opacity:0.9; list-style-type: square;">
+                           ${p.modules.map(m => `<li style="margin-bottom:4px;">${m}</li>`).join('')}
+                         </ul>
+                       </div>`
+                    : '';
+                
+                // Generate resources list HTML
+                const resourcesHtml = p.resources
+                    ? `<div style="margin-top:10px; padding:10px; background:rgba(60, 179, 113, 0.1); border-radius:4px; border:1px solid rgba(60, 179, 113, 0.1);">
+                         <strong style="color:#d4f7e3; font-size:0.9rem; display:block; margin-bottom:5px;">🔗 Recommended Resources:</strong>
+                         <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                           ${p.resources.map(r => `<span style="background:rgba(0,0,0,0.3); padding:2px 8px; border-radius:4px; font-size:0.8rem; border:1px solid rgba(255,255,255,0.1);">${r}</span>`).join('')}
+                         </div>
+                       </div>`
+                    : '';
+
+                card.innerHTML = `
+                    <div class="phase-header">
+                        <h3>Phase ${index + 1}: ${p.phase}</h3>
+                        <span class="phase-badge">${phaseWeeks} Weeks</span>
+                    </div>
+                    <p><strong>Focus:</strong> ${p.skills.length > 0 ? p.skills.join(', ') : 'Role Specialization'}</p>
+                    ${modulesHtml}
+                    ${resourcesHtml}
+                    <p style="margin-top:10px; color:#d4f7e3;"><em>Expected Outcome:</em> ${p.outcomes}</p>
+                `;
+                container.appendChild(card);
+            });
+
+            // 7. Why This Career & Logic Proof
+            document.getElementById('whyPanel').innerHTML = `
+                <strong>Why ${role}?</strong> This career offers high growth in the ${domain} sector. 
+                Based on your commitment of ${hours} hours/week, you can reach industry standards in approximately ${finalDuration} weeks.
+            `;
+
+            document.getElementById('logicProof').innerHTML = `
+                Expert System ID: ROLE_REF_${role.toUpperCase().replace(/\s/g, '_')}<br>
+                Heuristic Level: ${level.toUpperCase()}<br>
+                Confidence Interval: 100% (Deterministic)<br>
+                Validation Date: ${new Date().toLocaleDateString()}
+            `;
+
+            // 8. Projects & Portfolio
+            const projects = [
+                "End-to-end " + role + " Capstone Project",
+                "Open Source Contribution to " + domain + " tools",
+                "Technical Blog Series on " + requiredSkills[0]
+            ];
+            const tips = [
+                "Highlight " + (knownSkills[0] || "core") + " proficiency",
+                "Quantify project results (e.g., 'Optimized by 20%')",
+                "Include a clean GitHub README"
+            ];
+
+            document.getElementById('projectIdeas').innerHTML = projects.map(p => `<li>${p}</li>`).join('');
+            document.getElementById('portfolioTips').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
+
+            scrollToResults();
+            launchConfetti();
+        }
+
+        /**
+         * MODULE 4: UTILITIES
+         */
+        function toggleTheme() {
+            const current = document.body.getAttribute('data-theme');
+            document.body.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+        }
+
+        function launchArchitect() {
+            const url = new URL(window.location.href);
+            url.searchParams.set('view', 'app');
+            window.location.href = url.toString();
+        }
+
+        function scrollToResults() {
+            document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function runDemoMode() {
+            const url = new URL(window.location.href);
+            url.searchParams.set('demo', 'true');
+            window.location.href = url.toString();
+        }
+
+        function exitDemo() {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('demo');
+            window.location.href = url.toString();
+        }
+
+        function goHome() {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('view');
+            url.searchParams.delete('demo');
+            window.location.href = url.toString();
+        }
+        
+        function goHome() {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('view');
+            url.searchParams.delete('demo');
+            window.location.href = url.toString();
+        }
+
+        // Initialize Hero Mouse-follow effect
+        const heroSection = document.querySelector('.hero');
+        heroSection.addEventListener('mousemove', (e) => {
+            const rect = heroSection.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            heroSection.style.setProperty('--x', `${x}px`);
+            heroSection.style.setProperty('--y', `${y}px`);
+        });
+
+        // Initialize Validation Panel
+        updateValidation();
+
+        // Check for Demo Mode in URL
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const isDemo = urlParams.get('demo') === 'true';
+            const isApp = urlParams.get('view') === 'app';
+
+            if (isDemo || isApp) {
+                document.body.classList.add('tech-mode');
+                // Transform UI (Hide Landing Elements)
+                document.querySelector('.hero').style.display = 'none';
+                document.querySelector('.app-container').style.display = 'block';
+                document.querySelector('.app-container').style.marginTop = '80px';
+                const demoBtn = document.querySelector('.demo-btn');
+                if(demoBtn) demoBtn.style.display = 'none';
+                const themeSwitch = document.querySelector('.theme-switch');
+                if(themeSwitch) themeSwitch.style.display = 'none';
+                document.getElementById('backBtn').style.display = 'flex';
+            }
+
+            if (isDemo) {
+                // Add Demo Banner
+                const banner = document.createElement('div');
+                banner.className = 'demo-banner';
+                banner.innerHTML = `
+                    <span style="display:flex;align-items:center;gap:10px;font-size:1rem;">
+                        <span id="demoTrigger" onclick="startAutoPilot()" style="cursor:pointer; position:relative;display:flex;height:10px;width:10px;" title="Tap to Auto-Fill">
+                          <span id="demoDot1" style="position:absolute;display:inline-flex;height:100%;width:100%;border-radius:50%;background:#ef4444;opacity:0.75;animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>
+                          <span id="demoDot2" style="position:relative;display:inline-flex;border-radius:50%;height:10px;width:10px;background:#ef4444;box-shadow:0 0 10px #3CB371;"></span>
+                        </span>
+                        <strong>AI AUTO-PILOT ENGAGED</strong>
+                    </span>
+                    <button onclick="exitDemo()" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);padding:6px 16px;border-radius:20px;color:white;cursor:pointer;font-size:0.85rem;transition:all 0.2s;font-weight:600;">Exit Simulation</button>
+                    <style>@keyframes ping { 75%, 100% { transform: scale(2); opacity: 0; } }</style>
+                `;
+                document.body.prepend(banner);
+                
+                document.title = "PathFinder AI - Demo Mode";
+
+                // Run Simulation Sequence
+                window.startAutoPilot = async () => {
+                    if (window.isAutoPilotRunning) return;
+                    window.isAutoPilotRunning = true;
+
+                    // Turn Green
+                    document.getElementById('demoDot1').style.background = '#22c55e';
+                    document.getElementById('demoDot2').style.background = '#22c55e';
+                    document.getElementById('demoDot2').style.boxShadow = '0 0 10px #22c55e';
+
+                    const sleep = ms => new Promise(r => setTimeout(r, ms));
+                    const highlight = el => {
+                        el.classList.add('demo-highlight');
+                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    };
+                    const unhighlight = el => el.classList.remove('demo-highlight');
+
+                    await sleep(800);
+                    
+                    // Step 0: Select Pathway if needed
+                    const pathwaySection = document.getElementById('pathway-section');
+                    if (pathwaySection && pathwaySection.style.display !== 'none') {
+                        const cards = document.querySelectorAll('.pathway-card');
+                        // Select 'Job Seeker' (index 2)
+                        if(cards[2]) {
+                            highlight(cards[2]); 
+                            await sleep(1000);
+                            unhighlight(cards[2]);
+                            cards[2].click();
+                        }
+                        await sleep(800);
+                    }
+
+                    const domain = document.getElementById('domainSelect');
+                    highlight(domain); await sleep(800);
+                    domain.value = 'software';
+                    domain.dispatchEvent(new Event('change'));
+                    await sleep(800); unhighlight(domain);
+
+                    const role = document.getElementById('roleSelect');
+                    highlight(role); await sleep(800);
+                    role.value = 'Full Stack Developer';
+                    role.dispatchEvent(new Event('change'));
+                    await sleep(800); unhighlight(role);
+
+                    const level = document.getElementById('levelSelect');
+                    highlight(level); await sleep(800);
+                    level.value = 'intermediate';
+                    await sleep(800); unhighlight(level);
+
+                    const skills = document.getElementById('skillsChecklist');
+                    highlight(skills); await sleep(800);
+                    const inputs = skills.querySelectorAll('input');
+                    const indices = [0, 2, 4];
+                    for (let i of indices) {
+                        if(inputs[i]) {
+                            inputs[i].checked = true;
+                            inputs[i].dispatchEvent(new Event('change'));
+                            await sleep(200);
+                        }
+                    }
+                    await sleep(800); unhighlight(skills);
+
+                    const slider = document.getElementById('timeSlider');
+                    highlight(slider.parentElement); await sleep(800);
+                    slider.value = 40;
+                    slider.dispatchEvent(new Event('input'));
+                    await sleep(800); unhighlight(slider.parentElement);
+
+                    const btn = document.querySelector('.btn-generate');
+                    highlight(btn); await sleep(800);
+                    btn.innerHTML = '<span>🚀 Processing...</span>';
+                    generateRoadmap();
+                    await sleep(500); unhighlight(btn);
+                    btn.innerHTML = '<span>Generate My Roadmap</span><span style="font-size: 1.2rem;">⚡</span>';
+                    
+                    window.isAutoPilotRunning = false;
+                };
+            } else if (isApp) {
+                document.title = "PathFinder AI - Architect";
+            }
+
+            // Generate Particles
+            createParticles();
+        });
+
+        function createParticles() {
+            const count = 20;
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.width = Math.random() * 5 + 2 + 'px';
+                p.style.height = p.style.width;
+                p.style.animationDuration = Math.random() * 10 + 10 + 's';
+                p.style.animationDelay = Math.random() * 5 + 's';
+                document.body.appendChild(p);
+            }
+        }
+
+        function launchConfetti() {
+            const colors = ['#3CB371', '#22c55e', '#ffffff', '#f59e0b'];
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti-piece';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                confetti.style.animationDelay = (Math.random() * 1) + 's';
+                document.body.appendChild(confetti);
+                
+                // Cleanup
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+
+    </script>
+</body>
+</html>
